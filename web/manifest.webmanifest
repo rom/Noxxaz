@@ -1,0 +1,11 @@
+{
+  "name": "Noxxaz",
+  "short_name": "Noxxaz",
+  "description": "Isometric fortress assault where altitude matters.",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#02040c",
+  "theme_color": "#02040c",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

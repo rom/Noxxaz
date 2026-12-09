@@ -1,0 +1,8 @@
+/usr/local/bin/noxxaz		--	gen_context(system_u:object_r:noxxaz_exec_t,s0)
+/usr/bin/noxxaz			--	gen_context(system_u:object_r:noxxaz_exec_t,s0)
+
+/etc/noxxaz(/.*)?			gen_context(system_u:object_r:noxxaz_etc_t,s0)
+/etc/noxxaz/tls(/.*)?			gen_context(system_u:object_r:noxxaz_cert_t,s0)
+
+/var/lib/noxxaz(/.*)?			gen_context(system_u:object_r:noxxaz_var_lib_t,s0)
+/var/lib/noxxaz-acme(/.*)?		gen_context(system_u:object_r:noxxaz_acme_t,s0)
