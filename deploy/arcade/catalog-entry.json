@@ -1,0 +1,29 @@
+{
+  "id": "noxxaz",
+  "title": "Noxxaz",
+  "tagline": "Altitude matters",
+  "description": "Fly an isometric assault through floating fortresses: thread wall gaps and force fields by altitude, shoot fuel tanks to stay airborne, duel fighters in open space and topple a colossus at the end of every world. 24 levels, per-level music and six difficulties from Super Easy to Insane.",
+  "genre": "Shooter",
+  "color": "#5fd4ff",
+  "cover": "noxxaz.jpg",
+  "players": "1",
+  "tags": ["isometric", "24 levels", "6 difficulties", "gamepad"],
+  "command": "noxxaz",
+  "args": ["-listen", "{address}", "-port", "{port}", "-data-dir", "{data}", "-trusted-proxies", "127.0.0.1/32,::1/128"],
+  "healthPath": "/healthz",
+  "nativeGamepad": true,
+  "highScores": {
+    "paths": ["/api/scores?difficulty=all"],
+    "list": "scores", "name": "name", "score": "score", "date": "date", "detail": "difficulty",
+    "submitPath": "/api/scores"
+  },
+  "controls": [
+    { "keys": "← → / A D", "action": "Steer" },
+    { "keys": "↑ ↓ / W S", "action": "Climb, dive" },
+    { "keys": "Space", "action": "Fire" },
+    { "keys": "Esc / P", "action": "Pause" },
+    { "keys": "M", "action": "Music on/off" }
+  ],
+  "keys": { "up": "ArrowUp", "down": "ArrowDown", "left": "ArrowLeft", "right": "ArrowRight", "a": "Space", "b": "Space", "x": "KeyM", "start": "KeyP", "select": "Escape" },
+  "source": { "repo": "https://github.com/rom/Noxxaz", "build": "make build", "install": ["bin/noxxaz:noxxaz"] }
+}

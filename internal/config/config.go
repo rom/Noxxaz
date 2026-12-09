@@ -429,9 +429,9 @@ var options = func() []option {
 	s, g = str(func(c *Config) *string { return &c.Game.Quality })
 	add(opt("quality", "default graphics quality: "+strings.Join(Qualities, ", "), s, g))
 	s, g = boolean(func(c *Config) *bool { return &c.Game.AttractMode })
+	add(bopt("attract-mode", "demo flight behind the title screen", s, g))
 	s, g = integer(func(c *Config) *int { return &c.Game.StartLives })
 	add(opt("start-lives", "ships at the start of a run (1-9)", s, g))
-	add(bopt("attract-mode", "demo flight behind the title screen", s, g))
 	return o
 }()
 

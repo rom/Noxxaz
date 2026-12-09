@@ -28,6 +28,7 @@ export class Renderer {
     this.glowCache = new Map();
     this.time = 0;
     this.hudTop = 0;
+    this.bottomPad = 0;
   }
 
   setQuality(q) {
@@ -44,7 +45,7 @@ export class Renderer {
     this.dpr = dpr;
     this.canvas.width = Math.round(w * dpr);
     this.canvas.height = Math.round(h * dpr);
-    this.view.resize(w, h, this.hudTop);
+    this.view.resize(w, h, this.hudTop, this.bottomPad);
     this.bg = null;
     this.stars = null;
   }

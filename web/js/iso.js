@@ -23,7 +23,9 @@ export class View {
   }
 
   // resize sets the projection for a viewport of w x h CSS pixels.
-  resize(w, h, hudTop = 0) {
+  // bottomPad keeps the near part of the course clear of the bottom edge
+  // (the touch controls sit there).
+  resize(w, h, hudTop = 0, bottomPad = 0) {
     this.w = w;
     this.h = h;
     const aspect = w / h;
@@ -42,12 +44,12 @@ export class View {
       minx = Math.min(minx, sx); maxx = Math.max(maxx, sx);
       miny = Math.min(miny, sy); maxy = Math.max(maxy, sy);
     }
-    const availH = h - hudTop;
+    const availH = h - hudTop - bottomPad;
     this.S = Math.min((w * 0.97) / (maxx - minx), (availH * 0.95) / (maxy - miny));
     // left edge of the fit box at the left margin, its bottom at the bottom
     this.ax = (w - (maxx - minx) * this.S) * 0.12 - minx * this.S;
     if (aspect < 1) this.ax = (w - (maxx - minx) * this.S) / 2 - minx * this.S;
-    this.ay = h - h * 0.02 - maxy * this.S;
+    this.ay = h - h * 0.02 - bottomPad - maxy * this.S;
     const a = this.Fx, b = -this.Lx, c = (this.Ly * this.Fx - this.Fy * this.Lx) / this.Zh;
     const l = Math.hypot(a, b, c);
     this.v = [a / l, b / l, c / l];

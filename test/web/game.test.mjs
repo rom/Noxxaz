@@ -184,6 +184,17 @@ test('the view keeps the fortress on screen for phones, tablets and TVs', () => 
   }
 });
 
+test('touch controls lift the course so the thumbs do not cover the ship', () => {
+  const pad = 140;
+  for (const [w, h] of [[390, 844], [844, 390]]) {
+    const v = new View();
+    v.resize(w, h, 0, pad);
+    for (const x of [0, W / 2, W]) {
+      assert.ok(v.sy(x, 0, 0) <= h - pad, `${w}x${h}: ship at x=${x} under the controls`);
+    }
+  }
+});
+
 test('every level has its own tune', () => {
   const m = new Music({ ctx: null });
   const seen = new Set();

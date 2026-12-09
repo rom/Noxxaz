@@ -31,7 +31,7 @@
     "perTable": 10,
     "minRound": "3s",
     "maxRound": "6h",
-    "pointsPerSecond": 1500
+    "pointsPerSecond": 1200
   },
 
   "rateLimit": {
@@ -43,8 +43,11 @@
     "title": "Noxxaz",
     "defaultDifficulty": "normal",
     "defaultTheme": "auto",
+    "quality": "auto",
     "unlockAll": false,
     "music": true,
-    "sounds": true
+    "sounds": true,
+    "attractMode": true,
+    "startLives": 3
   }
 }

@@ -93,7 +93,16 @@ function onResize() {
 function updateTouch() {
   const coarse = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
   const show = settings.touch === 'on' || (settings.touch === 'auto' && coarse);
-  $('#touch').classList.toggle('hidden', !(show && mode === 'play'));
+  const on = show && mode === 'play';
+  $('#touch').classList.toggle('hidden', !on);
+  // lift the course above the thumbs so the stick never covers the ship
+  let pad = 0;
+  if (on) {
+    const h = window.innerHeight;
+    const top = $('#touch .t-stick').getBoundingClientRect().top;
+    pad = Math.max(0, Math.min(h * (h > window.innerWidth ? 0.24 : 0.2), h - top - h * 0.02 + 6));
+  }
+  if (Math.abs(pad - renderer.bottomPad) > 1) { renderer.bottomPad = pad; renderer.resize(); }
 }
 
 // ------------------------------------------------------------------ settings

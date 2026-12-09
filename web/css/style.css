@@ -192,8 +192,8 @@ select:focus-visible, input:focus-visible { outline: 2px solid var(--a); outline
 .name-form label { width: 100%; color: var(--b); font: 700 0.8em Orbitron, sans-serif; letter-spacing: 0.08em; }
 .name-form input { width: 12em; padding: 0.5em 0.7em; border-radius: 0.5em; border: 1px solid var(--a); background: rgba(0, 0, 0, 0.5); font: 700 1em Orbitron, sans-serif; text-transform: uppercase; text-align: center; user-select: text; -webkit-user-select: text; }
 
-.toast { position: absolute; z-index: 30; left: 50%; bottom: calc(var(--safe-b) + 1.2em); transform: translate(-50%, 150%); padding: 0.6em 1.1em; border-radius: 0.6em; background: rgba(6, 12, 26, 0.92); border: 1px solid var(--line); transition: transform 0.3s; pointer-events: none; max-width: 90vw; }
-.toast.show { transform: translate(-50%, 0); }
+.toast { position: absolute; z-index: 30; left: 50%; bottom: calc(var(--safe-b) + 1.2em); transform: translate(-50%, 150%); opacity: 0; visibility: hidden; padding: 0.6em 1.1em; border-radius: 0.6em; background: rgba(6, 12, 26, 0.92); border: 1px solid var(--line); transition: transform 0.3s, opacity 0.3s, visibility 0.3s; pointer-events: none; max-width: 90vw; }
+.toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
 .noscript { position: absolute; inset: 40% 0 auto; text-align: center; }
 
 /* ---------------------------------------------------------------- touch */

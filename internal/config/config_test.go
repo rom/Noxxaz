@@ -112,3 +112,16 @@ func TestEveryOptionHasAnEnvName(t *testing.T) {
 		}
 	}
 }
+
+func TestGameFlags(t *testing.T) {
+	c, _, err := Load([]string{"-attract-mode=false", "-start-lives", "5"}, env(nil), io.Discard)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.Game.AttractMode || c.Game.StartLives != 5 {
+		t.Fatalf("attract %v lives %d", c.Game.AttractMode, c.Game.StartLives)
+	}
+	if _, _, err := Load([]string{"-start-lives", "12"}, env(nil), io.Discard); err == nil {
+		t.Fatal("12 lives accepted")
+	}
+}
