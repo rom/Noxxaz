@@ -1,0 +1,51 @@
+## <summary>Noxxaz browser game server.</summary>
+
+########################################
+## <summary>
+##	Execute noxxaz in the noxxaz domain.
+## </summary>
+## <param name="domain">
+##	<summary>Domain allowed to transition.</summary>
+## </param>
+#
+interface(`noxxaz_domtrans',`
+	gen_require(`
+		type noxxaz_t, noxxaz_exec_t;
+	')
+
+	corecmd_search_bin($1)
+	domtrans_pattern($1, noxxaz_exec_t, noxxaz_t)
+')
+
+########################################
+## <summary>
+##	Write ACME http-01 challenges for noxxaz (e.g. certbot).
+## </summary>
+## <param name="domain">
+##	<summary>Domain allowed access.</summary>
+## </param>
+#
+interface(`noxxaz_manage_acme',`
+	gen_require(`
+		type noxxaz_acme_t;
+	')
+
+	manage_files_pattern($1, noxxaz_acme_t, noxxaz_acme_t)
+	manage_dirs_pattern($1, noxxaz_acme_t, noxxaz_acme_t)
+')
+
+########################################
+## <summary>
+##	Read and replace the noxxaz TLS certificate (renewal hooks).
+## </summary>
+## <param name="domain">
+##	<summary>Domain allowed access.</summary>
+## </param>
+#
+interface(`noxxaz_manage_certs',`
+	gen_require(`
+		type noxxaz_cert_t;
+	')
+
+	manage_files_pattern($1, noxxaz_cert_t, noxxaz_cert_t)
+')

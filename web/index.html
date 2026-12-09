@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Noxxaz</title>
+  <meta name="description" content="Noxxaz: an isometric fortress assault where altitude matters. 24 levels, six difficulties, bosses and a top 10.">
+  <meta name="theme-color" content="#02040c">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preload" href="/fonts/orbitron-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body>
+  <div id="app" class="booting">
+    <canvas id="view" aria-label="Battlefield"></canvas>
+    <div id="vignette" aria-hidden="true"></div>
+    <div id="scan" aria-hidden="true"></div>
+
+    <!-- in-game heads-up display -->
+    <header id="hud" class="hidden">
+      <div class="hud-block hud-score">
+        <div class="k">Score</div>
+        <div id="hud-score" class="v">0</div>
+        <div class="k small">Hi <span id="hud-hi">0</span></div>
+      </div>
+      <div class="hud-block hud-mid">
+        <div id="hud-level" class="k">Level 1</div>
+        <div class="progress" aria-hidden="true"><i id="hud-progress"></i><b id="hud-progress-ship"></b></div>
+      </div>
+      <div class="hud-block hud-right">
+        <div id="hud-lives" class="lives" aria-label="Ships left"></div>
+        <div class="fuel" aria-label="Fuel"><span class="k">Fuel</span><div class="bar"><i id="hud-fuel"></i></div></div>
+      </div>
+      <div class="hud-buttons">
+        <button id="btn-music" class="icon-btn" type="button" title="Music on/off (M)" aria-label="Music on or off">♪</button>
+        <button id="btn-pause" class="icon-btn" type="button" title="Pause (P / Esc)" aria-label="Pause">❚❚</button>
+      </div>
+    </header>
+
+    <aside id="altimeter" class="hidden" aria-label="Altimeter">
+      <div class="alt-label">ALT</div>
+      <div class="alt-track">
+        <div id="alt-wins"></div>
+        <div id="alt-ship" class="alt-ship"></div>
+      </div>
+      <div id="alt-value" class="alt-value">0</div>
+    </aside>
+
+    <div id="boss-bar" class="boss-bar hidden"><span id="boss-name">COLOSSUS</span><div><i id="boss-fill"></i></div></div>
+    <div id="status" class="status" aria-live="polite"></div>
+
+    <div id="touch" class="hidden" aria-hidden="true">
+      <div class="t-stick-zone"><div class="t-stick"><div class="t-knob"></div></div><span class="t-hint">STEER · CLIMB</span></div>
+      <button class="t-fire" type="button">FIRE</button>
+    </div>
+
+    <section id="banner" class="banner hidden" aria-live="polite">
+      <div class="b-kicker" id="banner-kicker"></div>
+      <div class="b-title" id="banner-title"></div>
+      <div class="b-sub" id="banner-sub"></div>
+      <div class="b-tip" id="banner-tip"></div>
+    </section>
+
+    <!-- title -->
+    <section id="title" class="screen" aria-label="Main menu">
+      <div class="logo">
+        <h1 data-text="NOXXAZ">NOXXAZ</h1>
+        <div class="tagline">Isometric fortress assault · altitude matters</div>
+      </div>
+      <nav class="menu">
+        <button class="btn primary" data-act="play" type="button">Play</button>
+        <button class="btn" data-act="levels" type="button">Select level</button>
+        <div class="chooser" data-nav data-act="difficulty" tabindex="0" role="button" aria-label="Difficulty">
+          <span class="arrow">◀</span><span class="label">Difficulty</span><b id="title-diff">Normal</b><span class="arrow">▶</span>
+        </div>
+        <button class="btn" data-act="scores" type="button">Top 10</button>
+        <button class="btn" data-act="settings" type="button">Settings</button>
+        <button class="btn" data-act="help" type="button">How to play</button>
+        <button class="btn arcade-only" data-act="arcade" type="button">Back to arcade</button>
+      </nav>
+      <div class="title-foot"><span id="title-hint">Arrows / WASD steer and climb · Space fires · P pauses</span><span id="version"></span></div>
+    </section>
+
+    <!-- level select -->
+    <section id="levels" class="screen hidden" aria-label="Select level">
+      <h2>Select level</h2>
+      <div class="sub" id="levels-sub"></div>
+      <div id="level-grid" class="level-grid"></div>
+      <div class="row"><button class="btn" data-act="back" type="button">Back</button></div>
+    </section>
+
+    <!-- high scores -->
+    <section id="scores" class="screen hidden" aria-label="Top 10">
+      <h2>Top 10</h2>
+      <div id="score-tabs" class="tabs" role="tablist"></div>
+      <table class="score-table">
+        <thead><tr><th>#</th><th>Pilot</th><th class="r">Score</th><th class="r">Level</th><th class="r hide-s">Hits</th><th class="r hide-s">Date</th></tr></thead>
+        <tbody id="score-body"></tbody>
+      </table>
+      <div class="row"><button class="btn" data-act="back" type="button">Back</button></div>
+    </section>
+
+    <!-- settings -->
+    <section id="settings" class="screen hidden wide" aria-label="Settings">
+      <h2>Settings</h2>
+      <div id="set-tabs" class="tabs" role="tablist">
+        <button class="tab active" data-tab="controls" type="button">Controls</button>
+        <button class="tab" data-tab="display" type="button">Display</button>
+        <button class="tab" data-tab="audio" type="button">Audio</button>
+      </div>
+      <div class="set-page" data-page="controls">
+        <div id="bindings" class="bindings"></div>
+        <label class="opt"><span>Invert altitude (flight stick: up dives)</span><input type="checkbox" data-set="invert"></label>
+        <label class="opt"><span>Auto-fire</span><input type="checkbox" data-set="autofire"></label>
+        <label class="opt"><span>Touch controls</span>
+          <select data-set="touch"><option value="auto">Automatic</option><option value="on">Always</option><option value="off">Never</option></select></label>
+        <div class="row"><button class="btn small" data-act="reset-keys" type="button">Reset keys</button></div>
+        <p class="note">Gamepads work out of the box: stick or D-pad to fly, A / RB / RT to fire, Start to pause, Y for music.</p>
+      </div>
+      <div class="set-page hidden" data-page="display">
+        <label class="opt"><span>Theme</span><select data-set="theme" id="set-theme"></select></label>
+        <div class="opt"><span>Ship colour</span><div id="ship-colors" class="swatches"></div></div>
+        <label class="opt"><span>Graphics quality</span>
+          <select data-set="quality"><option value="auto">Automatic</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+        <label class="opt"><span>Aim line and impact marker</span><input type="checkbox" data-set="aimLine"></label>
+        <label class="opt"><span>Altitude post under the ship</span><input type="checkbox" data-set="altPost"></label>
+        <label class="opt"><span>Reference grid in open space</span><input type="checkbox" data-set="spaceGrid"></label>
+        <label class="opt"><span>Screen shake</span><input type="checkbox" data-set="shake"></label>
+        <label class="opt"><span>HUD size</span><input type="range" min="0.8" max="1.6" step="0.1" data-set="hudScale"></label>
+      </div>
+      <div class="set-page hidden" data-page="audio">
+        <label class="opt"><span>Music</span><input type="checkbox" data-set="music"></label>
+        <label class="opt"><span>Music volume</span><input type="range" min="0" max="1" step="0.05" data-set="musicVolume"></label>
+        <label class="opt"><span>Sound effects</span><input type="checkbox" data-set="sounds"></label>
+        <label class="opt"><span>Effects volume</span><input type="range" min="0" max="1" step="0.05" data-set="sfxVolume"></label>
+      </div>
+      <div class="row"><button class="btn" data-act="back" type="button">Done</button></div>
+    </section>
+
+    <!-- help -->
+    <section id="help" class="screen hidden wide" aria-label="How to play">
+      <h2>How to play</h2>
+      <div class="help-grid">
+        <div>
+          <h3>Fly</h3>
+          <p>Your fighter flies on its own. Steer left and right across the fortress and <b>climb or dive</b>: the altimeter on the left shows your height and, in green, the openings in the next wall or force field.</p>
+          <p>Read your <b>shadow</b> and the dotted <b>altitude post</b> under the ship. When the <b>aim line</b> turns red, your shots will hit a wall at the cross.</p>
+        </div>
+        <div>
+          <h3>Fight</h3>
+          <p>Brackets lock on to anything your shots will hit. <b>Fuel tanks</b> refill your tank: shoot them, or you run dry. <b>Generators</b> switch off the barrier behind them. Silos fire missiles straight up as you pass.</p>
+          <p>In open space there is no floor: match the altitude of the fighters. At the end of every world a <b>colossus</b> waits; only its glowing core can be hurt.</p>
+        </div>
+        <div>
+          <h3>Controls</h3>
+          <ul class="keys" id="help-keys"></ul>
+          <p class="note">Touch: left thumb steers and climbs, right thumb fires. In the arcade, hold Esc to leave.</p>
+        </div>
+      </div>
+      <div class="row"><button class="btn" data-act="back" type="button">Back</button></div>
+    </section>
+
+    <!-- pause -->
+    <section id="pause" class="screen hidden" aria-label="Paused">
+      <h2>Paused</h2>
+      <nav class="menu">
+        <button class="btn primary" data-act="resume" type="button">Resume</button>
+        <button class="btn" data-act="restart" type="button">Restart level</button>
+        <button class="btn" data-act="settings" type="button">Settings</button>
+        <button class="btn" data-act="quit" type="button">Quit to title</button>
+        <button class="btn arcade-only" data-act="arcade" type="button">Back to arcade</button>
+      </nav>
+    </section>
+
+    <!-- game over -->
+    <section id="over" class="screen hidden" aria-label="Game over">
+      <h2 id="over-title">Game over</h2>
+      <div class="stats" id="over-stats"></div>
+      <form id="name-form" class="name-form hidden" autocomplete="off">
+        <label for="name-input">New Top 10 score! Your name:</label>
+        <input id="name-input" maxlength="16" spellcheck="false" autocapitalize="characters" enterkeyhint="done">
+        <button class="btn primary" type="submit">Save</button>
+      </form>
+      <div id="over-msg" class="sub"></div>
+      <table class="score-table compact hidden" id="over-table"><tbody id="over-body"></tbody></table>
+      <nav class="menu row">
+        <button class="btn primary" data-act="again" type="button">Play again</button>
+        <button class="btn" data-act="quit" type="button">Title</button>
+        <button class="btn arcade-only" data-act="arcade" type="button">Back to arcade</button>
+      </nav>
+    </section>
+
+    <div id="toast" class="toast" role="status"></div>
+    <noscript><p class="noscript">Noxxaz needs JavaScript.</p></noscript>
+  </div>
+</body>
+</html>

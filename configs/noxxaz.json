@@ -1,0 +1,53 @@
+{
+  "listen": "",
+  "port": 8443,
+  "dataDir": "/var/lib/noxxaz",
+  "logLevel": "info",
+  "logFormat": "text",
+  "accessLog": false,
+  "trustedProxies": [],
+  "frameAncestors": [],
+
+  "tls": {
+    "certFile": "/etc/noxxaz/tls/fullchain.pem",
+    "keyFile": "/etc/noxxaz/tls/privkey.pem",
+    "redirectPort": 8080,
+    "publicPort": 0,
+    "acmeWebroot": "/var/lib/noxxaz-acme",
+    "hsts": true,
+    "reloadInterval": "5m"
+  },
+
+  "hardening": {
+    "user": "noxxaz",
+    "noNewPrivs": true,
+    "dropCapabilities": true,
+    "landlock": true,
+    "seccomp": true,
+    "strict": false
+  },
+
+  "scores": {
+    "perTable": 10,
+    "minRound": "3s",
+    "maxRound": "6h",
+    "pointsPerSecond": 1200
+  },
+
+  "rateLimit": {
+    "perMinute": 30,
+    "burst": 10
+  },
+
+  "game": {
+    "title": "Noxxaz",
+    "defaultDifficulty": "normal",
+    "defaultTheme": "auto",
+    "quality": "auto",
+    "unlockAll": false,
+    "music": true,
+    "sounds": true,
+    "attractMode": true,
+    "startLives": 3
+  }
+}

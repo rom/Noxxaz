@@ -1,0 +1,7 @@
+[Unit]
+Description=Reload the Noxxaz TLS certificate
+After=noxxaz.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/systemctl reload --no-block noxxaz.service
