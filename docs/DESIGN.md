@@ -309,7 +309,10 @@ several cues:
    periodically.
 4. **Enemy bullets** move and hit the ship's box.
 5. **Collisions** of the ship with solids, live fields and entities cost a
-   ship; a short invulnerability follows a respawn at the last checkpoint.
+   ship. The ship respawns at the last checkpoint, lined up with the
+   opening of the next obstacle, and is a blinking ghost for 2.6 s: nothing
+   hits it, and it does not turn solid again while inside a wall or field.
+   That rules out chains of deaths right after a crash.
 6. **Fuel** drains (slower in boss fights); fuel tanks refill it.
 7. **Scoring**, extra ships, level clear and game over.
 

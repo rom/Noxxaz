@@ -49,8 +49,10 @@ Each level has three or four parts:
 (+32). The fuel gauge flashes and an alarm plays when it runs low; at
 empty the ship falls out of the sky. The drain slows during a boss fight.
 
-Losing a ship puts you back at the last checkpoint with a moment of
-invulnerability. When the last ship is gone the game is over and your
+Losing a ship puts you back at the last checkpoint, lined up with the
+opening of the next wall. For the next 2.6 seconds the ship blinks and
+nothing can hurt it, not even walls and fields: use the time to get your
+bearings. When the last ship is gone the game is over and your
 score goes to the Top 10 if it is good enough. Clear level 24 to win.
 
 ![Open space](images/space.jpg)

@@ -119,7 +119,11 @@ export class Game {
         this.stats.shots++;
         this.emit('shot', { x: s.x, y: s.y + 1, z: s.z });
       }
-      if (s.inv > 0) s.inv -= dt;
+      if (s.inv > 0) {
+        s.inv -= dt;
+        // never become solid again inside a wall or a field
+        if (s.inv <= 0 && this.insideObstacle()) s.inv = 0.05;
+      }
       if (s.y >= this.world.exitY) this.finishLevel();
     } else if (st === 'dead') {
       if (this.stateT > 2.4) this.respawn();
@@ -461,13 +465,14 @@ export class Game {
     const z0 = s.z - SHIP.h / 2;
     const z1 = s.z + SHIP.h / 2;
     const over = (a) => a.x0 < x1 && a.x1 > x0 && a.y0 < y1 && a.y1 > y0 && a.z0 < z1 && a.z1 > z0;
+    // after a respawn the ship is a ghost: nothing hits it
+    if (s.inv > 0) return;
     for (let yy = Math.floor(y0); yy <= Math.floor(y1); yy++) {
       const list = this.buckets.get(yy);
       if (!list) continue;
       for (const o of list) if (over(o)) return this.kill('wall', o);
     }
     for (const f of this.world.fields) if (f.on && over(f)) return this.kill('field', f);
-    if (s.inv > 0) return;
     for (const e of this.world.ents) {
       if (!e.alive || Math.abs(e.y - s.y) > 4) continue;
       const ez = e.z + (e.dz || 0);
@@ -532,10 +537,24 @@ export class Game {
     this.locks = locks;
   }
 
+  // insideObstacle reports whether the ship overlaps a wall or a live field.
+  insideObstacle() {
+    const s = this.ship;
+    const x0 = s.x - SHIP.w / 2, x1 = s.x + SHIP.w / 2;
+    const y0 = s.y - SHIP.d / 2, y1 = s.y + SHIP.d / 2;
+    const z0 = s.z - SHIP.h / 2, z1 = s.z + SHIP.h / 2;
+    const over = (a) => a.x0 < x1 && a.x1 > x0 && a.y0 < y1 && a.y1 > y0 && a.z0 < z1 && a.z1 > z0;
+    for (let yy = Math.floor(y0); yy <= Math.floor(y1); yy++) {
+      const list = this.buckets.get(yy);
+      if (list && list.some(over)) return true;
+    }
+    return this.world.fields.some((f) => f.on && over(f));
+  }
+
   kill(cause, what) {
     const s = this.ship;
     if (this.state !== 'play') return;
-    if (s.inv > 0 && cause !== 'wall' && cause !== 'field' && cause !== 'fuel') return;
+    if (s.inv > 0 && cause !== 'fuel') return;
     this.state = 'dead';
     this.stateT = 0;
     s.alive = false;
@@ -556,6 +575,21 @@ export class Game {
     s.y = this.camY;
     s.x = W / 2;
     s.z = floorAt(this.world, s.y) ? 2.6 : 4;
+    // line up with the opening of the next wall or field, so a crash is
+    // never followed by another one straight away
+    const h = this.world.hints.find((o) => o.y > s.y && o.y < s.y + 30);
+    if (h && h.wins.length) {
+      let best = null;
+      let bd = Infinity;
+      for (const w of h.wins) {
+        const cx = (w.x0 + w.x1) / 2;
+        const cz = (w.z0 + w.z1) / 2;
+        const d = Math.abs(cx - s.x) + Math.abs(cz - s.z);
+        if (d < bd) { bd = d; best = { x: cx, z: cz }; }
+      }
+      s.x = clamp(best.x, SHIP.xmin, SHIP.xmax);
+      s.z = clamp(best.z, SHIP.zmin, SHIP.zmax);
+    }
     s.vx = s.vz = 0;
     s.alive = true;
     s.inv = 2.6;

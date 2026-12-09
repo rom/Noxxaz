@@ -516,7 +516,7 @@ function toggleFullscreen() {
 }
 
 function leaveToArcade() {
-  if (game && (mode === 'play' || mode === 'paused')) endGame(false, true);
+  if (game && (mode === 'play' || mode === 'paused')) endGame(false, true, true);
   music.stop();
   exitToArcade();
 }
@@ -645,14 +645,16 @@ function later(ms, f) {
 }
 
 // endGame finishes a run. silent: the player quit; the score is still
-// reported so that it is not lost.
-function endGame(completed, silent = false) {
+// reported so that it is not lost, except inside the arcade launcher when
+// the player stays in the game: the launcher reads every submitted score as
+// "round over" and returns to its lobby.
+function endGame(completed, silent = false, leaving = false) {
   if (!game || game.ended) return;
   game.ended = true;
   const res = game.result(completed);
   res.difficulty = game.diff.id;
   if (silent) {
-    if (res.score > 0 && token) api.submit({ name: settings.name || 'Pilot', ...res, token }).catch(() => {});
+    if (res.score > 0 && token && (leaving || !framed)) api.submit({ name: settings.name || 'Pilot', ...res, token }).catch(() => {});
     return;
   }
   mode = 'over';
