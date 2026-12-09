@@ -90,6 +90,10 @@ Fame shows those names.
   and game over screens. It posts the bridge's own `exit` message to the
   launcher, which closes the game at once. Holding **Esc** (the bridge's
   gesture) works as well; a short Esc press just pauses.
+* **Quit to title** inside the arcade does not submit the score: the
+  launcher treats every submitted score as "round over" and would return
+  to the lobby. Only a real game over (or leaving with *Back to arcade*)
+  reports the round.
 * The game also shows **Back to arcade** when opened with `?arcade` in
   the URL outside a frame (a launcher that opens games in a tab); there it
   goes back in the browser history.

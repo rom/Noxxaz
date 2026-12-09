@@ -96,6 +96,44 @@ test('flying into a wall costs a life, then the ship respawns', () => {
   assert.equal(g.ship.inv > 2, true);
 });
 
+test('a respawn never runs straight into a wall or a field', () => {
+  for (const id of ['normal', 'insane']) {
+    for (let n = 1; n <= LEVEL_COUNT; n++) {
+      const probe = new Game({ level: n, diff: difficulty(id), lives: 9 });
+      for (const c of probe.world.checkpoints) {
+        if (probe.world.bossStop !== null && c > probe.world.bossStop - 12) continue;
+        const g = new Game({ level: n, diff: difficulty(id), lives: 9 });
+        g.checkpoint = c;
+        g.respawn();
+        g.events.length = 0;
+        // lined up with the next opening
+        const h = g.world.hints.find((o) => o.y > g.ship.y && o.y < g.ship.y + 30);
+        if (h) {
+          assert.ok(h.wins.some((w) => g.ship.x >= w.x0 && g.ship.x <= w.x1 && g.ship.z >= w.z0 && g.ship.z <= w.z1),
+            `${id} level ${n}: respawn at checkpoint ${c} is not in an opening`);
+        }
+        // hands off the controls: nothing may kill the ship while it is
+        // invulnerable
+        for (let i = 0; i < 150; i++) g.update(1 / 60, { x: 0, z: 0, fire: false });
+        const die = g.events.find((e) => e.t === 'die');
+        assert.ok(!die, `${id} level ${n}: died at checkpoint ${c} (${die && die.cause})`);
+      }
+    }
+  }
+});
+
+test('the ship is a ghost while invulnerable and never turns solid inside a wall', () => {
+  const g = new Game({ level: 1, diff: difficulty('normal'), lives: 3 });
+  const wall = g.world.solids.find((o) => o.kind === 'wall' && o.x1 - o.x0 > 2 && o.z0 < 1);
+  g.camY = g.ship.y = wall.y0 - 0.2;
+  g.ship.x = (wall.x0 + wall.x1) / 2;
+  g.ship.z = 0.5;
+  g.ship.inv = 0.5;
+  for (let i = 0; i < 30; i++) g.update(1 / 60, { x: 0, z: 0, fire: false });
+  assert.equal(g.state, 'play');
+  if (g.insideObstacle()) assert.ok(g.ship.inv > 0);
+});
+
 test('shooting a fuel tank refuels and scores', () => {
   const g = new Game({ level: 1, diff: difficulty('normal'), lives: 3 });
   const tank = g.world.ents.find((e) => e.type === 'tank');
