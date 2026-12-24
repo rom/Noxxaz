@@ -46,6 +46,8 @@ TV. One static, hardened **Go** binary serves it and keeps the Top 10.
 * **Settings**: remappable keys (two per action), invert climb, autofire,
   gamepads with rumble, touch controls, eight themes, six ship colours,
   quality presets with automatic resolution scaling, volumes.
+* **English and Swedish**: follows the browser, or pick a flag in the top
+  right corner.
 * **Responsive**: phones and tablets in landscape or portrait, desktops,
   and large TV screens; notch-safe; installable as a web app.
 * **Go server**: one static binary with the client embedded; configure it

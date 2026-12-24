@@ -1,13 +1,15 @@
 // Player settings, kept in localStorage.
 
+import { N_, t } from './i18n.js';
+
 export const ACTIONS = [
-  { id: 'left', name: 'Steer left' },
-  { id: 'right', name: 'Steer right' },
-  { id: 'up', name: 'Climb' },
-  { id: 'down', name: 'Dive' },
-  { id: 'fire', name: 'Fire' },
-  { id: 'pause', name: 'Pause' },
-  { id: 'music', name: 'Music on/off' },
+  { id: 'left', name: N_('Steer left') },
+  { id: 'right', name: N_('Steer right') },
+  { id: 'up', name: N_('Climb') },
+  { id: 'down', name: N_('Dive') },
+  { id: 'fire', name: N_('Fire') },
+  { id: 'pause', name: N_('Pause') },
+  { id: 'music', name: N_('Music on/off') },
 ];
 
 export const DEFAULT_KEYS = {
@@ -41,6 +43,7 @@ export function defaults(server = {}) {
     shake: true,
     hudScale: 1,
     touch: 'auto',
+    lang: '', // en | sv | '' = as the browser
     keys: JSON.parse(JSON.stringify(DEFAULT_KEYS)),
   };
 }
@@ -80,7 +83,7 @@ export function keyLabel(code) {
   if (!code) return '—';
   const m = /^Key([A-Z])$/.exec(code) || /^Digit([0-9])$/.exec(code);
   if (m) return m[1];
-  const names = { ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Space: 'Space', Escape: 'Esc', Enter: 'Enter',
+  const names = { ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Space: t('Space'), Escape: 'Esc', Enter: 'Enter',
     ShiftLeft: 'L-Shift', ShiftRight: 'R-Shift', ControlLeft: 'L-Ctrl', ControlRight: 'R-Ctrl', AltLeft: 'L-Alt', AltRight: 'R-Alt', Tab: 'Tab', Backspace: 'Bksp' };
   return names[code] || code.replace(/^Numpad/, 'Num ');
 }

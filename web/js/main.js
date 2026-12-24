@@ -13,6 +13,8 @@ import { WORLDS, LEVEL_COUNT, level as levelInfo } from './levels.js';
 import { THEMES, SHIP_COLORS, theme, shipColor, palette } from './themes.js';
 import * as S from './settings.js';
 import { ZMAX } from './world.js';
+import { t, pickLang, setLang, liveText, locale, onLang } from './i18n.js';
+import { mountFlags, showFlags } from './flags.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -44,6 +46,7 @@ let musicKey = '';
 // ------------------------------------------------------------------ boot
 
 async function boot() {
+  setLang(pickLang(S.load().lang)); // before the page is filled in
   if (inArcade) app.classList.add('in-arcade');
   try {
     const c = await api.config();
@@ -53,6 +56,10 @@ async function boot() {
   $('#version').textContent = cfg.version ? 'v' + cfg.version : '';
   settings = S.load(cfg);
   progress = S.loadProgress();
+  mountFlags((code) => {
+    settings.lang = code;
+    S.save(settings);
+  });
   renderer = new Renderer(canvas);
   input = new Input(settings);
   applySettings();
@@ -61,6 +68,7 @@ async function boot() {
   window.addEventListener('orientationchange', () => setTimeout(onResize, 200));
   setupMenus();
   setupInput();
+  onLang(refreshTexts);
   input.bindTouch($('.t-stick-zone'), $('.t-stick'), $('.t-knob'), $('.t-fire'));
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
@@ -84,6 +92,21 @@ async function boot() {
   requestAnimationFrame(loop);
 }
 
+// refreshTexts writes the generated text of the open screen again.
+function refreshTexts() {
+  const root = $('#' + (stack[stack.length - 1] || 'title'));
+  const at = focusables(root).indexOf(document.activeElement);
+  updateTitle();
+  if (root.id === 'levels') buildLevelGrid();
+  if (root.id === 'scores') showScores(scoreDiff);
+  if (root.id === 'help') buildHelp();
+  if (root.id === 'settings') {
+    input.capture = null;
+    buildSettings();
+  }
+  if (at >= 0) focusables(root)[at]?.focus({ preventScroll: true });
+}
+
 function onResize() {
   renderer.hudTop = 0;
   renderer.resize();
@@ -94,6 +117,8 @@ function updateTouch() {
   const coarse = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
   const show = settings.touch === 'on' || (settings.touch === 'auto' && coarse);
   const on = show && mode === 'play';
+  showFlags(mode !== 'play');
+  app.classList.toggle('flags-on', mode !== 'play');
   $('#touch').classList.toggle('hidden', !on);
   // lift the course above the thumbs so the stick never covers the ship
   let pad = 0;
@@ -108,9 +133,8 @@ function updateTouch() {
 // ------------------------------------------------------------------ settings
 
 function applySettings() {
-  const t = theme(settings.theme);
   const r = document.documentElement.style;
-  const ui = t.ui || (game ? themeUiFromWorld(game.lv.world) : themeUiFromWorld(WORLDS[0]));
+  const ui = theme(settings.theme).ui || (game ? themeUiFromWorld(game.lv.world) : themeUiFromWorld(WORLDS[0]));
   r.setProperty('--a', ui.a);
   r.setProperty('--b', ui.b);
   r.setProperty('--hud', String(settings.hudScale));
@@ -211,9 +235,14 @@ function focusables(root) {
 }
 
 function updateTitle() {
-  $('#title-diff').textContent = difficulty(settings.difficulty).name;
+  $('#title-diff').textContent = t(difficulty(settings.difficulty).name);
   const k = settings.keys;
-  $('#title-hint').textContent = `${S.keyLabel(k.left[0])}${S.keyLabel(k.right[0])} steer · ${S.keyLabel(k.up[0])}${S.keyLabel(k.down[0])} climb / dive · ${S.keyLabel(k.fire[0])} fire · ${S.keyLabel(k.pause[0])} pause`;
+  $('#title-hint').textContent = t('{steer} steer · {climb} climb / dive · {fire} fire · {pause} pause', {
+    steer: S.keyLabel(k.left[0]) + S.keyLabel(k.right[0]),
+    climb: S.keyLabel(k.up[0]) + S.keyLabel(k.down[0]),
+    fire: S.keyLabel(k.fire[0]),
+    pause: S.keyLabel(k.pause[0]),
+  });
 }
 
 function cycleDifficulty(dir) {
@@ -222,16 +251,16 @@ function cycleDifficulty(dir) {
   S.save(settings);
   updateTitle();
   audio.play('move');
-  toast(difficulty(settings.difficulty).blurb);
+  toast(t(difficulty(settings.difficulty).blurb));
 }
 
 let toastT = 0;
 function toast(msg, ms = 2200) {
-  const t = $('#toast');
-  t.textContent = msg;
-  t.classList.add('show');
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
   clearTimeout(toastT);
-  toastT = setTimeout(() => t.classList.remove('show'), ms);
+  toastT = setTimeout(() => el.classList.remove('show'), ms);
 }
 
 function maxUnlocked() {
@@ -243,7 +272,7 @@ function buildLevelGrid() {
   const g = $('#level-grid');
   g.innerHTML = '';
   const max = maxUnlocked();
-  $('#levels-sub').textContent = `${difficulty(settings.difficulty).name} · ${max} of ${LEVEL_COUNT} unlocked`;
+  $('#levels-sub').textContent = `${t(difficulty(settings.difficulty).name)} · ${t('{n} of {total} unlocked', { n: max, total: LEVEL_COUNT })}`;
   for (let n = 1; n <= LEVEL_COUNT; n++) {
     const lv = levelInfo(n);
     const b = document.createElement('button');
@@ -251,46 +280,48 @@ function buildLevelGrid() {
     b.className = 'lvl' + (lv.boss ? ' boss' : '') + (n > max ? ' locked' : '');
     b.style.setProperty('--wc', lv.world.pal.wall + 'aa');
     b.innerHTML = `<span class="n">${n}</span><span class="nm"></span>`;
-    b.querySelector('.nm').textContent = lv.name;
-    b.title = `${lv.world.name}: ${lv.name}`;
+    b.querySelector('.nm').textContent = t(lv.name);
+    b.title = `${t(lv.world.name)}: ${t(lv.name)}`;
     if (n > max) b.disabled = true;
     b.addEventListener('click', () => startGame(n));
     g.appendChild(b);
   }
 }
 
+let scoreDiff = 'normal'; // the table shown
 async function showScores(diff = settings.difficulty) {
+  scoreDiff = diff;
   const tabs = $('#score-tabs');
   tabs.innerHTML = '';
   for (const d of DIFFICULTIES) {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'tab' + (d.id === diff ? ' active' : '');
-    b.textContent = d.name;
+    b.textContent = t(d.name);
     b.addEventListener('click', () => { audio.play('move'); showScores(d.id); });
     tabs.appendChild(b);
   }
   const body = $('#score-body');
-  body.innerHTML = '<tr><td colspan="6" class="empty">Loading…</td></tr>';
+  body.innerHTML = `<tr><td colspan="6" class="empty">${t('Loading…')}</td></tr>`;
   try {
     const r = await api.scores(diff);
     fillScores(body, r.scores || [], -1, true);
   } catch {
-    body.innerHTML = '<tr><td colspan="6" class="empty">The score table is not available.</td></tr>';
+    body.innerHTML = `<tr><td colspan="6" class="empty">${t('The score table is not available.')}</td></tr>`;
   }
 }
 
 function fillScores(body, list, me, full) {
   body.innerHTML = '';
   if (!list.length) {
-    body.innerHTML = `<tr><td colspan="6" class="empty">No scores yet. Be the first!</td></tr>`;
+    body.innerHTML = `<tr><td colspan="6" class="empty">${t('No scores yet. Be the first!')}</td></tr>`;
     return;
   }
   list.forEach((e, i) => {
     const tr = document.createElement('tr');
     if (i === me) tr.className = 'me';
-    const cells = [String(i + 1), e.name, e.score.toLocaleString(), (e.completed ? '★ ' : '') + e.level];
-    if (full) cells.push(e.accuracy ? e.accuracy + '%' : '', e.date ? new Date(e.date).toLocaleDateString() : '');
+    const cells = [String(i + 1), e.name, e.score.toLocaleString(locale()), (e.completed ? '★ ' : '') + e.level];
+    if (full) cells.push(e.accuracy ? e.accuracy + '%' : '', e.date ? new Date(e.date).toLocaleDateString(locale()) : '');
     cells.forEach((c, k) => {
       const td = document.createElement('td');
       td.textContent = c;
@@ -307,7 +338,7 @@ function buildSettings() {
   b.innerHTML = '';
   for (const a of S.ACTIONS) {
     const l = document.createElement('div');
-    l.textContent = a.name;
+    l.textContent = t(a.name);
     b.appendChild(l);
     for (let slot = 0; slot < 2; slot++) {
       const btn = document.createElement('button');
@@ -316,7 +347,7 @@ function buildSettings() {
       btn.textContent = S.keyLabel(settings.keys[a.id][slot]);
       btn.addEventListener('click', () => {
         btn.classList.add('wait');
-        btn.textContent = 'Press a key';
+        btn.textContent = t('Press a key');
         input.capture = (code) => {
           btn.classList.remove('wait');
           if (code !== 'Escape' || a.id === 'pause') {
@@ -340,7 +371,7 @@ function buildSettings() {
   }
   // themes and ship colours
   const ts = $('#set-theme');
-  ts.innerHTML = THEMES.map((t) => `<option value="${t.id}">${t.name}</option>`).join('');
+  ts.innerHTML = THEMES.map((x) => `<option value="${x.id}">${t(x.name)}</option>`).join('');
   const sw = $('#ship-colors');
   sw.innerHTML = '';
   for (const c of SHIP_COLORS) {
@@ -349,8 +380,8 @@ function buildSettings() {
     s.className = 'swatch' + (settings.shipColor === c.id ? ' on' : '');
     s.style.background = c.hull;
     s.style.color = c.hull;
-    s.title = c.name;
-    s.setAttribute('aria-label', c.name);
+    s.title = t(c.name);
+    s.setAttribute('aria-label', t(c.name));
     s.addEventListener('click', () => { settings.shipColor = c.id; saveSettings(); buildSettings(); audio.play('select'); });
     sw.appendChild(s);
   }
@@ -367,7 +398,7 @@ function buildHelp() {
   for (const a of S.ACTIONS) {
     const li = document.createElement('li');
     li.innerHTML = '<span></span><kbd></kbd>';
-    li.firstChild.textContent = a.name;
+    li.firstChild.textContent = t(a.name);
     li.lastChild.textContent = settings.keys[a.id].map(S.keyLabel).join(' / ');
     ul.appendChild(li);
   }
@@ -405,9 +436,9 @@ function setupMenus() {
       saveSettings();
     });
   }
-  $$('#set-tabs .tab').forEach((t) => t.addEventListener('click', () => {
-    $$('#set-tabs .tab').forEach((x) => x.classList.toggle('active', x === t));
-    $$('.set-page').forEach((p) => p.classList.toggle('hidden', p.dataset.page !== t.dataset.tab));
+  $$('#set-tabs .tab').forEach((tab) => tab.addEventListener('click', () => {
+    $$('#set-tabs .tab').forEach((x) => x.classList.toggle('active', x === tab));
+    $$('.set-page').forEach((p) => p.classList.toggle('hidden', p.dataset.page !== tab.dataset.tab));
     audio.play('move');
   }));
   $('#btn-pause').addEventListener('click', () => (mode === 'play' ? pause() : mode === 'paused' ? resume() : null));
@@ -421,7 +452,7 @@ function setupMenus() {
 function toggleMusic() {
   settings.music = !settings.music;
   saveSettings();
-  toast(settings.music ? 'Music on' : 'Music off', 1000);
+  toast(settings.music ? t('Music on') : t('Music off'), 1000);
 }
 
 function setupInput() {
@@ -636,7 +667,7 @@ function quitToTitle() {
 }
 
 function clearPending() {
-  for (const t of pending) clearTimeout(t);
+  for (const id of pending) clearTimeout(id);
   pending = [];
 }
 
@@ -660,25 +691,32 @@ function endGame(completed, silent = false, leaving = false) {
   mode = 'over';
   input.playing = false;
   updateTouch();
-  $('#over-title').textContent = completed ? 'Victory!' : 'Game over';
+  liveText($('#over-title'), () => (completed ? t('Victory!') : t('Game over')));
   const st = $('#over-stats');
   st.innerHTML = '';
-  for (const [k, v] of [['Score', res.score.toLocaleString()], ['Level', res.level], ['Kills', res.kills], ['Accuracy', res.accuracy + '%'], ['Difficulty', game.diff.name]]) {
+  const diffName = game.diff.name;
+  for (const [k, v] of [
+    [() => t('Score'), () => res.score.toLocaleString(locale())],
+    [() => t('Level'), () => res.level],
+    [() => t('Kills'), () => res.kills],
+    [() => t('Accuracy'), () => res.accuracy + '%'],
+    [() => t('Difficulty'), () => t(diffName)],
+  ]) {
     const d = document.createElement('div');
     d.className = 'stat';
     d.innerHTML = '<div class="k"></div><div class="v"></div>';
-    d.firstChild.textContent = k;
-    d.lastChild.textContent = String(v);
+    liveText(d.firstChild, k);
+    liveText(d.lastChild, v);
     st.appendChild(d);
   }
-  $('#over-msg').textContent = '';
+  liveText($('#over-msg'), null);
   $('#over-table').classList.add('hidden');
   $('#name-form').classList.add('hidden');
   game.final = res;
   showScreen('over');
   if (completed) audio.play('clear'); else audio.play('gameover');
   if (res.score <= 0 || !token) {
-    if (!token && res.score > 0) $('#over-msg').textContent = 'The score server could not be reached; this score is not recorded.';
+    if (!token && res.score > 0) liveText($('#over-msg'), () => t('The score server could not be reached; this score is not recorded.'));
     return;
   }
   api.scores(res.difficulty).then((r) => {
@@ -690,7 +728,7 @@ function endGame(completed, silent = false, leaving = false) {
       inp.value = settings.name || '';
       setTimeout(() => { inp.focus(); inp.select(); }, 50);
     } else {
-      $('#over-msg').textContent = 'Not quite a Top 10 score this time.';
+      liveText($('#over-msg'), () => t('Not quite a Top 10 score this time.'));
       submitScore(settings.name || 'Pilot', true);
     }
   }).catch(() => submitScore(settings.name || 'Pilot', true));
@@ -708,7 +746,8 @@ async function submitScore(name, quiet = false) {
     const r = await api.submit({ name: clean, ...game.final, token });
     if (!quiet) {
       $('#name-form').classList.add('hidden');
-      $('#over-msg').textContent = r.accepted ? `Rank ${r.rank} on ${difficulty(game.final.difficulty).name}!` : 'Not quite a Top 10 score this time.';
+      const diff = difficulty(game.final.difficulty).name;
+      liveText($('#over-msg'), () => (r.accepted ? t('Rank {n} on {difficulty}!', { n: r.rank, difficulty: t(diff) }) : t('Not quite a Top 10 score this time.')));
       fillScores($('#over-body'), r.scores || [], r.rank - 1, false);
       $('#over-table').classList.remove('hidden');
       const f = focusables($('#over'))[0];
@@ -716,7 +755,7 @@ async function submitScore(name, quiet = false) {
     }
   } catch (e) {
     if (!quiet) {
-      $('#over-msg').textContent = 'The score could not be saved: ' + e.message;
+      liveText($('#over-msg'), () => t('The score could not be saved: {error}', { error: t(e.message) }));
       $('#name-form').classList.add('hidden');
     }
   }
@@ -756,14 +795,14 @@ function handleEvents(g, live) {
     switch (ev.t) {
       case 'level':
         setPalette();
-        banner(`Level ${ev.n} · ${ev.world}`, ev.name, difficulty(g.diff.id).name, ev.tip, 3600);
+        banner(`${t('Level {n}', { n: ev.n })} · ${t(ev.world)}`, t(ev.name), t(difficulty(g.diff.id).name), t(ev.tip), 3600);
         musicKey = '';
         playMusicFor();
         break;
       case 'segment':
         playMusicFor();
-        if (ev.kind === 'S') status('OPEN SPACE', 1400);
-        else if (ev.kind === 'F') status('FORTRESS', 1400);
+        if (ev.kind === 'S') status(t('OPEN SPACE'), 1400);
+        else if (ev.kind === 'F') status(t('FORTRESS'), 1400);
         break;
       case 'shot': audio.play('shot', pan(ev.x)); break;
       case 'efire': audio.play(ev.kind === 'laser' ? 'laser' : 'efire', pan(ev.x)); break;
@@ -773,21 +812,21 @@ function handleEvents(g, live) {
       case 'fuel': audio.play('fuel'); break;
       case 'lowfuel':
         audio.play('lowfuel');
-        status(ev.level < 10 ? 'FUEL CRITICAL' : 'LOW FUEL', 800, true);
+        status(ev.level < 10 ? t('FUEL CRITICAL') : t('LOW FUEL'), 800, true);
         break;
-      case 'launch': audio.play('launch', pan(ev.x)); if (!ev.boss) status('MISSILE!', 700, true); break;
-      case 'fieldoff': audio.play('fieldoff'); status('BARRIER DOWN', 1200); break;
-      case 'extra': audio.play('extra'); status('EXTRA SHIP', 1500); break;
+      case 'launch': audio.play('launch', pan(ev.x)); if (!ev.boss) status(t('MISSILE!'), 700, true); break;
+      case 'fieldoff': audio.play('fieldoff'); status(t('BARRIER DOWN'), 1200); break;
+      case 'extra': audio.play('extra'); status(t('EXTRA SHIP'), 1500); break;
       case 'die':
         audio.play('die');
         input.rumble(1, 450);
-        if (ev.cause === 'fuel') status('OUT OF FUEL', 1600, true);
+        if (ev.cause === 'fuel') status(t('OUT OF FUEL'), 1600, true);
         break;
       case 'respawn': audio.play('respawn'); break;
       case 'boss':
         audio.play('boss');
-        status('WARNING', 2400, true);
-        $('#boss-name').textContent = ev.name.toUpperCase();
+        status(t('WARNING'), 2400, true);
+        liveText($('#boss-name'), () => t(ev.name).toUpperCase());
         $('#boss-bar').classList.remove('hidden');
         $('#boss-fill').style.width = '100%';
         playMusicFor();
@@ -801,7 +840,7 @@ function handleEvents(g, live) {
         audio.play('big');
         input.rumble(1, 900);
         later(1600, () => $('#boss-bar').classList.add('hidden'));
-        status('COLOSSUS DESTROYED', 2500);
+        status(t('COLOSSUS DESTROYED'), 2500);
         music.setIntensity(1);
         break;
       case 'clear': {
@@ -809,7 +848,7 @@ function handleEvents(g, live) {
         const next = g.levelN + 1;
         progress.max = Math.max(progress.max || 1, Math.min(LEVEL_COUNT, next));
         S.saveProgress(progress);
-        banner('Level clear', g.lv.name, `Bonus ${ev.bonus.toLocaleString()}${ev.perfect ? ' · Flawless' : ''}`, `Fuel left ${ev.fuel}%`, 3400);
+        banner(t('Level clear'), t(g.lv.name), t('Bonus {n}', { n: ev.bonus.toLocaleString(locale()) }) + (ev.perfect ? ' · ' + t('Flawless') : ''), t('Fuel left {n}%', { n: ev.fuel }), 3400);
         later(3600, () => {
           if (!game || game !== g) return;
           if (ev.last) endGame(true);
@@ -835,9 +874,9 @@ function setText(id, v) {
 }
 
 function updateHud(g) {
-  setText('hud-score', g.score.toLocaleString());
-  setText('hud-hi', Math.max(hiScore, g.score).toLocaleString());
-  setText('hud-level', `Level ${g.levelN} · ${g.lv.name}`);
+  setText('hud-score', g.score.toLocaleString(locale()));
+  setText('hud-hi', Math.max(hiScore, g.score).toLocaleString(locale()));
+  setText('hud-level', `${t('Level {n}', { n: g.levelN })} · ${t(g.lv.name)}`);
   const lives = Math.max(0, g.lives - (g.state === 'dead' ? 0 : 1));
   if (hudCache.lives !== lives) {
     hudCache.lives = lives;
@@ -891,9 +930,9 @@ function updateHud(g) {
 
 // ------------------------------------------------------------------ loop
 
-function loop(t) {
-  const dt = Math.min(0.05, Math.max(0, (t - (lastT || t)) / 1000));
-  lastT = t;
+function loop(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - (lastT || now)) / 1000));
+  lastT = now;
   input.poll();
   let g = null;
   if (game && (mode === 'play' || mode === 'paused' || mode === 'over')) {

@@ -2,6 +2,7 @@
 // object in depth order, force fields, particles and the overlays that
 // help to judge altitude (shadow, altitude post, aim line, lock brackets).
 
+import { t } from './i18n.js';
 import { View, depthSort } from './iso.js';
 import { drawMesh, rgb, shade, mix, LIGHT, AMBIENT, DIFFUSE } from './mesh.js';
 import * as M from './models.js';
@@ -978,7 +979,7 @@ export class Renderer {
         this.flashColor = '#ff5040';
         break;
       case 'fuel':
-        fx.text(ev.x, ev.y, ev.z + 2, 'FUEL', '#7dff8a', 1.2);
+        fx.text(ev.x, ev.y, ev.z + 2, t('FUEL'), '#7dff8a', 1.2);
         break;
       case 'fieldoff':
         fx.ring(ev.x, ev.y, 0.1, p.field, 6);
@@ -993,7 +994,7 @@ export class Renderer {
         fx.glowPuff(ev.x, ev.y + 0.3, ev.z + 0.1, 0.5, this.shipCol.laser);
         break;
       case 'extra':
-        fx.text(game.ship.x, game.ship.y + 2, game.ship.z + 1.5, '1UP', '#7dff8a', 1.4);
+        fx.text(game.ship.x, game.ship.y + 2, game.ship.z + 1.5, t('1UP'), '#7dff8a', 1.4);
         break;
     }
   }

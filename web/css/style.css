@@ -232,3 +232,14 @@ select:focus-visible, input:focus-visible { outline: 2px solid var(--a); outline
 @media (prefers-reduced-motion: reduce) {
   .logo h1, .banner, .screen { animation: none; }
 }
+
+/* The language flags (flags.css) have the top right corner: the HUD moves
+   left of them, tall narrow panels end below them, others leave room beside. */
+.flags-on #hud { padding-right: calc(var(--safe-r) + var(--u) * 0.8 + 80px); }
+.flags-on .hud-buttons { right: calc(var(--safe-r) + var(--u) * 0.6 + 80px); }
+@media (orientation: portrait) {
+  .screen { max-height: calc(100% - var(--safe-t) - var(--safe-b) - 104px); }
+}
+@media (orientation: landscape) {
+  .screen, .screen.wide, #title { max-width: calc(100vw - 2 * var(--safe-r) - 184px); }
+}

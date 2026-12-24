@@ -5,9 +5,11 @@
 // rocks) and B (the boss arena at the end of every world). The world gives
 // the colours, the music and which hazards are common.
 
+import { N_ } from './i18n.js';
+
 export const WORLDS = [
   {
-    id: 'iron', name: 'Iron Citadel',
+    id: 'iron', name: N_('Iron Citadel'),
     pal: {
       sky0: '#02040c', sky1: '#0b1630', neb: [60, 110, 220], star: '#cfe2ff',
       floor: '#3b4a63', floor2: '#33405a', seam: '#1c2638', light: '#5fd4ff', slab: '#141c2b',
@@ -19,7 +21,7 @@ export const WORLDS = [
     space: { squad: 4, mines: 1, rocks: 2, drones: 1 },
   },
   {
-    id: 'ember', name: 'Ember Foundry',
+    id: 'ember', name: N_('Ember Foundry'),
     pal: {
       sky0: '#0c0302', sky1: '#2a0b05', neb: [240, 90, 30], star: '#ffd9b0',
       floor: '#4b3a33', floor2: '#40312b', seam: '#221713', light: '#ff7a2f', slab: '#1d120e',
@@ -31,7 +33,7 @@ export const WORLDS = [
     space: { squad: 3, mines: 2, rocks: 4, drones: 1 },
   },
   {
-    id: 'glacier', name: 'Glacier Bastion',
+    id: 'glacier', name: N_('Glacier Bastion'),
     pal: {
       sky0: '#02070c', sky1: '#0d2a3a', neb: [120, 220, 255], star: '#e8fbff',
       floor: '#6d8ea3', floor2: '#5f7f94', seam: '#2b4252', light: '#c4f4ff', slab: '#1e3240',
@@ -43,7 +45,7 @@ export const WORLDS = [
     space: { squad: 3, mines: 4, rocks: 2, drones: 2 },
   },
   {
-    id: 'verdant', name: 'Verdant Hive',
+    id: 'verdant', name: N_('Verdant Hive'),
     pal: {
       sky0: '#020a05', sky1: '#0a2614', neb: [90, 240, 140], star: '#d8ffe4',
       floor: '#3e5a44', floor2: '#36503c', seam: '#1a2a1e', light: '#9dff6a', slab: '#132017',
@@ -55,7 +57,7 @@ export const WORLDS = [
     space: { squad: 3, mines: 2, rocks: 1, drones: 5 },
   },
   {
-    id: 'neon', name: 'Neon Grid',
+    id: 'neon', name: N_('Neon Grid'),
     pal: {
       sky0: '#07010f', sky1: '#24063d', neb: [255, 60, 200], star: '#ffd6fb',
       floor: '#271a44', floor2: '#21163b', seam: '#ff3fd0', light: '#3ff6ff', slab: '#120a22',
@@ -67,7 +69,7 @@ export const WORLDS = [
     space: { squad: 5, mines: 2, rocks: 1, drones: 3 },
   },
   {
-    id: 'void', name: 'Void Throne',
+    id: 'void', name: N_('Void Throne'),
     pal: {
       sky0: '#030006', sky1: '#140422', neb: [150, 70, 255], star: '#eadcff',
       floor: '#2d2838', floor2: '#26222f', seam: '#120f18', light: '#b26bff', slab: '#0d0a12',
@@ -82,40 +84,40 @@ export const WORLDS = [
 
 const NAMES = [
   // Iron Citadel
-  ['First Approach', 'Fly low, read the walls, shoot the fuel tanks to keep flying.'],
-  ['Gunline', 'Turrets lead their shots. Change altitude to slip them.'],
-  ['Barrier Run', 'Force fields leave a lane above or below. The altimeter shows where.'],
-  ['The Iron Colossus', 'The robot guards the citadel. Only its glowing core can be hurt.'],
+  [N_('First Approach'), N_('Fly low, read the walls, shoot the fuel tanks to keep flying.')],
+  [N_('Gunline'), N_('Turrets lead their shots. Change altitude to slip them.')],
+  [N_('Barrier Run'), N_('Force fields leave a lane above or below. The altimeter shows where.')],
+  [N_('The Iron Colossus'), N_('The robot guards the citadel. Only its glowing core can be hurt.')],
   // Ember Foundry
-  ['Slag Fields', 'Silos launch missiles straight up when you pass over them.'],
-  ['Crucible', 'The foundry walls run tight. Pick your gap early.'],
-  ['Forge Lanes', 'Shoot the field generators to switch their barriers off.'],
-  ['The Molten Warden', 'Its homing missiles can be shot down.'],
+  [N_('Slag Fields'), N_('Silos launch missiles straight up when you pass over them.')],
+  [N_('Crucible'), N_('The foundry walls run tight. Pick your gap early.')],
+  [N_('Forge Lanes'), N_('Shoot the field generators to switch their barriers off.')],
+  [N_('The Molten Warden'), N_('Its homing missiles can be shot down.')],
   // Glacier Bastion
-  ['Whiteout', 'Ice fences stack up: thread the lanes.'],
-  ['Frost Battery', 'Turret nests guard the fuel depots.'],
-  ['Cold Shoulder', 'Pillars of ice everywhere. Weave.'],
-  ['The Glacier King', 'A colossus of ice and steel.'],
+  [N_('Whiteout'), N_('Ice fences stack up: thread the lanes.')],
+  [N_('Frost Battery'), N_('Turret nests guard the fuel depots.')],
+  [N_('Cold Shoulder'), N_('Pillars of ice everywhere. Weave.')],
+  [N_('The Glacier King'), N_('A colossus of ice and steel.')],
   // Verdant Hive
-  ['Overgrowth', 'Drones home in on you. Match their height to shoot them.'],
-  ['Spore Garden', 'The hive has grown walls of its own.'],
-  ['Pollen Storm', 'Mines drift at every altitude in open space.'],
-  ['The Hive Mother', 'The hive guardian moves faster than the others.'],
+  [N_('Overgrowth'), N_('Drones home in on you. Match their height to shoot them.')],
+  [N_('Spore Garden'), N_('The hive has grown walls of its own.')],
+  [N_('Pollen Storm'), N_('Mines drift at every altitude in open space.')],
+  [N_('The Hive Mother'), N_('The hive guardian moves faster than the others.')],
   // Neon Grid
-  ['Signal Lost', 'Neon fields flicker across every lane.'],
-  ['Data Highway', 'Squadrons fly in tight formations.'],
-  ['Overclock', 'Everything at once, faster.'],
-  ['The Grid Tyrant', 'It fires in bursts. Hold your altitude.'],
+  [N_('Signal Lost'), N_('Neon fields flicker across every lane.')],
+  [N_('Data Highway'), N_('Squadrons fly in tight formations.')],
+  [N_('Overclock'), N_('Everything at once, faster.')],
+  [N_('The Grid Tyrant'), N_('It fires in bursts. Hold your altitude.')],
   // Void Throne
-  ['Event Horizon', 'The last fortress. No more lessons.'],
-  ['Dark Matter', 'Walls, fields, silos and rocks.'],
-  ['Null Space', 'Fuel is scarce. Shoot every tank you see.'],
-  ['The Noxxaz Throne', 'Destroy the Noxxaz Colossus and end the war.'],
+  [N_('Event Horizon'), N_('The last fortress. No more lessons.')],
+  [N_('Dark Matter'), N_('Walls, fields, silos and rocks.')],
+  [N_('Null Space'), N_('Fuel is scarce. Shoot every tank you see.')],
+  [N_('The Noxxaz Throne'), N_('Destroy the Noxxaz Colossus and end the war.')],
 ];
 
 export const LEVEL_COUNT = NAMES.length;
 
-export const BOSS_NAMES = ['Iron Colossus', 'Molten Warden', 'Glacier King', 'Hive Mother', 'Grid Tyrant', 'Noxxaz Colossus'];
+export const BOSS_NAMES = [N_('Iron Colossus'), N_('Molten Warden'), N_('Glacier King'), N_('Hive Mother'), N_('Grid Tyrant'), N_('Noxxaz Colossus')];
 
 // level returns the description of level n (1-based).
 export function level(n) {

@@ -13,6 +13,7 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="preload" href="/fonts/orbitron-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/flags.css">
   <script type="module" src="/js/main.js"></script>
 </head>
 <body>
@@ -29,7 +30,7 @@
         <div class="k small">Hi <span id="hud-hi">0</span></div>
       </div>
       <div class="hud-block hud-mid">
-        <div id="hud-level" class="k">Level 1</div>
+        <div id="hud-level" class="k"></div>
         <div class="progress" aria-hidden="true"><i id="hud-progress"></i><b id="hud-progress-ship"></b></div>
       </div>
       <div class="hud-block hud-right">
@@ -51,7 +52,7 @@
       <div id="alt-value" class="alt-value">0</div>
     </aside>
 
-    <div id="boss-bar" class="boss-bar hidden"><span id="boss-name">COLOSSUS</span><div><i id="boss-fill"></i></div></div>
+    <div id="boss-bar" class="boss-bar hidden"><span id="boss-name"></span><div><i id="boss-fill"></i></div></div>
     <div id="status" class="status" aria-live="polite"></div>
 
     <div id="touch" class="hidden" aria-hidden="true">
@@ -69,21 +70,21 @@
     <!-- title -->
     <section id="title" class="screen" aria-label="Main menu">
       <div class="logo">
-        <h1 data-text="NOXXAZ">NOXXAZ</h1>
+        <h1 data-text="NOXXAZ" translate="no">NOXXAZ</h1>
         <div class="tagline">Isometric fortress assault · altitude matters</div>
       </div>
       <nav class="menu">
         <button class="btn primary" data-act="play" type="button">Play</button>
         <button class="btn" data-act="levels" type="button">Select level</button>
         <div class="chooser" data-nav data-act="difficulty" tabindex="0" role="button" aria-label="Difficulty">
-          <span class="arrow">◀</span><span class="label">Difficulty</span><b id="title-diff">Normal</b><span class="arrow">▶</span>
+          <span class="arrow">◀</span><span class="label">Difficulty</span><b id="title-diff"></b><span class="arrow">▶</span>
         </div>
         <button class="btn" data-act="scores" type="button">Top 10</button>
         <button class="btn" data-act="settings" type="button">Settings</button>
         <button class="btn" data-act="help" type="button">How to play</button>
         <button class="btn arcade-only" data-act="arcade" type="button">Back to arcade</button>
       </nav>
-      <div class="title-foot"><span id="title-hint">Arrows / WASD steer and climb · Space fires · P pauses</span><span id="version"></span></div>
+      <div class="title-foot"><span id="title-hint"></span><span id="version"></span></div>
     </section>
 
     <!-- level select -->
@@ -148,13 +149,13 @@
       <div class="help-grid">
         <div>
           <h3>Fly</h3>
-          <p>Your fighter flies on its own. Steer left and right across the fortress and <b>climb or dive</b>: the altimeter on the left shows your height and, in green, the openings in the next wall or force field.</p>
-          <p>Read your <b>shadow</b> and the dotted <b>altitude post</b> under the ship. When the <b>aim line</b> turns red, your shots will hit a wall at the cross.</p>
+          <p data-i18n>Your fighter flies on its own. Steer left and right across the fortress and <b>climb or dive</b>: the altimeter on the left shows your height and, in green, the openings in the next wall or force field.</p>
+          <p data-i18n>Read your <b>shadow</b> and the dotted <b>altitude post</b> under the ship. When the <b>aim line</b> turns red, your shots will hit a wall at the cross.</p>
         </div>
         <div>
           <h3>Fight</h3>
-          <p>Brackets lock on to anything your shots will hit. <b>Fuel tanks</b> refill your tank: shoot them, or you run dry. <b>Generators</b> switch off the barrier behind them. Silos fire missiles straight up as you pass.</p>
-          <p>In open space there is no floor: match the altitude of the fighters. At the end of every world a <b>colossus</b> waits; only its glowing core can be hurt.</p>
+          <p data-i18n>Brackets lock on to anything your shots will hit. <b>Fuel tanks</b> refill your tank: shoot them, or you run dry. <b>Generators</b> switch off the barrier behind them. Silos fire missiles straight up as you pass.</p>
+          <p data-i18n>In open space there is no floor: match the altitude of the fighters. At the end of every world a <b>colossus</b> waits; only its glowing core can be hurt.</p>
         </div>
         <div>
           <h3>Controls</h3>
